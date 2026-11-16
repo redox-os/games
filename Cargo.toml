@@ -1,6 +1,7 @@
 [package]
 name = "games-for-redox"
 version = "0.1.0"
+edition = "2018"
 authors = ["Ticki <Ticki@users.noreply.github.com>", "Marcelo Paez <paezao@users.noreply.github.com>", "Enrico <EGhiorzi@users.noreply.github.com>"]
 
 [dependencies]

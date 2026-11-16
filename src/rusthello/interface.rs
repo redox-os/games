@@ -6,7 +6,7 @@ use reversi::Side;
 use reversi::board::{BOARD_SIZE, Coord};
 use reversi::game::PlayerAction;
 use reversi::turn::{State, Turn};
-use {Result, Action, OtherAction};
+use crate::{Result, Action, OtherAction};
 use termion::{color, style};
 
 // ANSI version
