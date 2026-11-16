@@ -1,20 +1,17 @@
-extern crate libgo;
-extern crate liner;
-extern crate termion;
-
 use std::cmp;
-use std::io::{self, stdout, Write};
+use std::io::{self, Write, stdout};
 
-use libgo::game::board::Board;
-use libgo::game::Game;
-use libgo::gtp::engine::Engine;
-use libgo::gtp::command::Command;
-use liner::Context;
-use liner::Prompt;
-use termion::clear;
-use termion::color::{self, AnsiValue};
-use termion::cursor::Goto;
-use termion::raw::{IntoRawMode, RawTerminal};
+use libgo::{
+    game::{Game, board::Board},
+    gtp::{command::Command, engine::Engine},
+};
+use liner::{Context, Prompt};
+use termion::{
+    clear,
+    color::{self, AnsiValue},
+    cursor::Goto,
+    raw::{IntoRawMode, RawTerminal},
+};
 
 fn main() {
     start_interactive_mode();

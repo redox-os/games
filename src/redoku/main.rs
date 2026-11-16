@@ -1,13 +1,13 @@
-extern crate extra;
-extern crate rand;
-extern crate termion;
-
-use extra::rand::Randomizer;
 use std::collections::{HashMap, HashSet, LinkedList};
 use std::env;
 use std::io::{self, Read, Write};
-use termion::raw::{IntoRawMode, RawTerminal};
-use termion::{clear, color, cursor, style};
+
+use extra::rand::Randomizer;
+use termion::{
+    clear, color, cursor,
+    raw::{IntoRawMode, RawTerminal},
+    style,
+};
 
 fn main() {
     let stdin = io::stdin();

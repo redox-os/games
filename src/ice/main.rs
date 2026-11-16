@@ -1,10 +1,12 @@
-extern crate termion;
-
-use termion::{clear, cursor, style};
-use termion::raw::{IntoRawMode, RawTerminal};
-use std::io::{self, Write, Read};
+use std::io::{self, Read, Write};
 use std::thread;
 use std::time;
+
+use termion::{
+    clear, cursor,
+    raw::{IntoRawMode, RawTerminal},
+    style,
+};
 
 const MAP_1: &'static [u8] = include_bytes!("map1.txt");
 const MAP_2: &'static [u8] = include_bytes!("map2.txt");
@@ -75,7 +77,7 @@ impl<R: Read, W: Write> Game<R, W> {
                 b'k' | b'w' => self.slide(Direction::Up),
                 b'l' | b'd' => self.slide(Direction::Right),
                 b'q' => return,
-                _ => {},
+                _ => {}
             }
 
             self.stdout.flush().unwrap();
@@ -124,7 +126,7 @@ impl<R: Read, W: Write> Game<R, W> {
 
     /// Get the character of a given (x, y).
     fn get(&mut self, x: u16, y: u16) -> u8 {
-         self.map[y as usize * self.width + x as usize]
+        self.map[y as usize * self.width + x as usize]
     }
 
     /// Move the cursor to the player position.
@@ -166,14 +168,14 @@ impl<R: Read, W: Write> Game<R, W> {
                 b'@' => {
                     self.done();
                     break;
-                },
+                }
                 b' ' => {
                     self.x = x;
                     self.y = y;
                     self.update();
 
                     thread::sleep(time::Duration::from_millis(10));
-                },
+                }
                 _ => break,
             }
         }
@@ -183,7 +185,14 @@ impl<R: Read, W: Write> Game<R, W> {
 impl<R, W: Write> Drop for Game<R, W> {
     fn drop(&mut self) {
         // When done, restore the defaults to avoid messing with the terminal.
-        write!(self.stdout, "{}{}{}", clear::All, style::Reset, cursor::Goto(1, 1)).unwrap();
+        write!(
+            self.stdout,
+            "{}{}{}",
+            clear::All,
+            style::Reset,
+            cursor::Goto(1, 1)
+        )
+        .unwrap();
     }
 }
 

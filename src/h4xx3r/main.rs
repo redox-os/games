@@ -1,8 +1,6 @@
-extern crate termion;
-
-use termion::{clear, color, cursor, style};
-use termion::raw::IntoRawMode;
 use std::io::{self, Read, Write};
+
+use termion::{clear, color, cursor, raw::IntoRawMode, style};
 
 const SPEED: usize = 7;
 
@@ -538,14 +536,22 @@ fn main() {
 
     let mut n = 0;
 
-    write!(stdout, "{}{}{}", clear::All, style::Reset, cursor::Goto(1, 1)).unwrap();
+    write!(
+        stdout,
+        "{}{}{}",
+        clear::All,
+        style::Reset,
+        cursor::Goto(1, 1)
+    )
+    .unwrap();
 
     stdout.flush().unwrap();
 
     write!(stdout, "{}", color::Fg(color::Green)).unwrap();
 
     for b in stdin.lock().bytes() {
-        let out = &GUI_INTERFACE_IN_VISUAL_BASIC[n % GUI_INTERFACE_IN_VISUAL_BASIC.len()..(n + SPEED) % GUI_INTERFACE_IN_VISUAL_BASIC.len()];
+        let out = &GUI_INTERFACE_IN_VISUAL_BASIC[n % GUI_INTERFACE_IN_VISUAL_BASIC.len()
+            ..(n + SPEED) % GUI_INTERFACE_IN_VISUAL_BASIC.len()];
 
         for &b in out {
             if b == b'\n' {
@@ -563,5 +569,12 @@ fn main() {
         }
     }
 
-    write!(stdout, "{}{}{}", clear::All, style::Reset, cursor::Goto(1, 1)).unwrap();
+    write!(
+        stdout,
+        "{}{}{}",
+        clear::All,
+        style::Reset,
+        cursor::Goto(1, 1)
+    )
+    .unwrap();
 }
