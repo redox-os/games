@@ -13,7 +13,7 @@ extra = { git = "https://gitlab.redox-os.org/redox-os/libextra.git" }
 libgo = "0.4.0"
 rand = "0.3"
 rayon = "0.8"
-redox_liner = { git = "https://gitlab.redox-os.org/redox-os/liner.git" }
+redox_liner = "0.5.3"
 reversi = { version = "0.5.*", git = "https://github.com/EGhiorzi/reversi/" }
 termion = "1.5.1"
 

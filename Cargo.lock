@@ -249,7 +249,8 @@ dependencies = [
 [[package]]
 name = "redox_liner"
 version = "0.5.3"
-source = "git+https://gitlab.redox-os.org/redox-os/liner.git#f3fb3b754623026dca820cbf36231fa92772416f"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee4596948a78a2ac29268d4ee45f788789ac8c032c77cf255378e5c96ca0c779"
 dependencies = [
  "bytecount",
  "itertools",
