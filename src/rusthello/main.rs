@@ -56,11 +56,11 @@ fn play_game() -> Result<()> {
         UserCommand::Quit => return Ok(()),
         UserCommand::HumanPlayer => {
             dark_human = true;
-            Box::new(human_player::HumanPlayer) as Box<IsPlayer<OtherAction>>
+            Box::new(human_player::HumanPlayer) as Box<dyn IsPlayer<OtherAction>>
         }
-        UserCommand::AiWeak => Box::new(ai_player::AiPlayer::Weak) as Box<IsPlayer<OtherAction>>,
-        UserCommand::AiMedium => Box::new(ai_player::AiPlayer::Medium) as Box<IsPlayer<OtherAction>>,
-        UserCommand::AiStrong => Box::new(ai_player::AiPlayer::Strong) as Box<IsPlayer<OtherAction>>,
+        UserCommand::AiWeak => Box::new(ai_player::AiPlayer::Weak) as Box<dyn IsPlayer<OtherAction>>,
+        UserCommand::AiMedium => Box::new(ai_player::AiPlayer::Medium) as Box<dyn IsPlayer<OtherAction>>,
+        UserCommand::AiStrong => Box::new(ai_player::AiPlayer::Strong) as Box<dyn IsPlayer<OtherAction>>,
         _ => panic!("Returned an invalid player choice"),
     };
     let mut light_human = false;
@@ -68,11 +68,11 @@ fn play_game() -> Result<()> {
         UserCommand::Quit => return Ok(()),
         UserCommand::HumanPlayer => {
             light_human = true;
-            Box::new(human_player::HumanPlayer) as Box<IsPlayer<OtherAction>>
+            Box::new(human_player::HumanPlayer) as Box<dyn IsPlayer<OtherAction>>
         }
-        UserCommand::AiWeak => Box::new(ai_player::AiPlayer::Weak) as Box<IsPlayer<OtherAction>>,
-        UserCommand::AiMedium => Box::new(ai_player::AiPlayer::Medium) as Box<IsPlayer<OtherAction>>,
-        UserCommand::AiStrong => Box::new(ai_player::AiPlayer::Strong) as Box<IsPlayer<OtherAction>>,
+        UserCommand::AiWeak => Box::new(ai_player::AiPlayer::Weak) as Box<dyn IsPlayer<OtherAction>>,
+        UserCommand::AiMedium => Box::new(ai_player::AiPlayer::Medium) as Box<dyn IsPlayer<OtherAction>>,
+        UserCommand::AiStrong => Box::new(ai_player::AiPlayer::Strong) as Box<dyn IsPlayer<OtherAction>>,
         _ => panic!("Returned an invalid player choice"),
     };
 
