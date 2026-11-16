@@ -4,6 +4,7 @@
 /// * Tune speed, walls for better gameplay
 use std::collections::VecDeque;
 use std::io::{self, Read, Write};
+use std::os::fd::AsFd;
 use std::thread;
 use std::time::Duration;
 
@@ -59,7 +60,10 @@ impl Wall {
 
 impl<R: Read, W: Write> Game<R, W> {
     /// Construct the default game
-    fn new(stdin: R, stdout: W) -> Game<R, RawTerminal<W>> {
+    fn new(stdin: R, stdout: W) -> Game<R, RawTerminal<W>>
+    where
+        W: AsFd,
+    {
         Game {
             walls: vec![
                 Wall::new(10, 5),

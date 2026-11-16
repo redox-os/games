@@ -1,4 +1,5 @@
 use std::io::{self, Read, Write};
+use std::os::fd::AsFd;
 use std::thread;
 use std::time;
 
@@ -48,7 +49,10 @@ enum Direction {
 
 impl<R: Read, W: Write> Game<R, W> {
     /// Construct a new game state.
-    fn new(stdin: R, stdout: W) -> Game<R, RawTerminal<W>> {
+    fn new(stdin: R, stdout: W) -> Game<R, RawTerminal<W>>
+    where
+        W: AsFd,
+    {
         Game {
             x: 1,
             y: 1,

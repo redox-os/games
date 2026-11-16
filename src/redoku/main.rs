@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet, LinkedList};
 use std::env;
 use std::io::{self, Read, Write};
+use std::os::fd::AsFd;
 
 use extra::rand::Randomizer;
 use termion::{
@@ -137,7 +138,10 @@ struct Game<R, W: Write> {
 }
 
 impl<R: Read, W: Write> Game<R, W> {
-    fn new(stdin: R, stdout: W, vec: Vec<u8>) -> Game<R, RawTerminal<W>> {
+    fn new(stdin: R, stdout: W, vec: Vec<u8>) -> Game<R, RawTerminal<W>>
+    where
+        W: AsFd,
+    {
         Game {
             stdin: stdin,
             stdout: stdout.into_raw_mode().unwrap(),

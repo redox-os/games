@@ -1,4 +1,5 @@
 use std::io::{self, Read, Result, Write};
+use std::os::fd::AsFd;
 use std::thread;
 use std::time;
 
@@ -50,7 +51,10 @@ struct Game<R, W: Write> {
 }
 
 impl<R: Read, W: Write> Game<R, W> {
-    fn new(stdin: R, stdout: W) -> Game<R, RawTerminal<W>> {
+    fn new(stdin: R, stdout: W) -> Game<R, RawTerminal<W>>
+    where
+        W: AsFd,
+    {
         Game {
             grid: grid::Grid::new(),
             stdout: stdout.into_raw_mode().unwrap(),
