@@ -1,13 +1,14 @@
-extern crate extra;
-extern crate rand;
-extern crate termion;
-
-use extra::rand::Randomizer;
 use std::collections::{HashMap, HashSet, LinkedList};
 use std::env;
 use std::io::{self, Read, Write};
-use termion::raw::{IntoRawMode, RawTerminal};
-use termion::{clear, color, cursor, style};
+use std::os::fd::AsFd;
+
+use extra::rand::Randomizer;
+use termion::{
+    clear, color, cursor,
+    raw::{IntoRawMode, RawTerminal},
+    style,
+};
 
 fn main() {
     let stdin = io::stdin();
@@ -137,7 +138,10 @@ struct Game<R, W: Write> {
 }
 
 impl<R: Read, W: Write> Game<R, W> {
-    fn new(stdin: R, stdout: W, vec: Vec<u8>) -> Game<R, RawTerminal<W>> {
+    fn new(stdin: R, stdout: W, vec: Vec<u8>) -> Game<R, RawTerminal<W>>
+    where
+        W: AsFd,
+    {
         Game {
             stdin: stdin,
             stdout: stdout.into_raw_mode().unwrap(),
@@ -584,7 +588,11 @@ impl<R: Read, W: Write> Game<R, W> {
         write!(self.stdout, "\n\r").unwrap();
     }
 
-    fn simple_print_grid_with_obfs(&mut self) {
+    // I chose to keep this method by adding "_" to its name during the migration to Rust 2024
+    // to avoid removing existing code. the leading underscore suppresses the `dead_code`
+    // warning since this method has no callers
+    /// Prints the grid with `?` in place of each hidden number.
+    fn _simple_print_grid_with_obfs(&mut self) {
         for i in 0..81 {
             if i % 27 == 0 {
                 write!(self.stdout, "\n\r").unwrap();

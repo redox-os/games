@@ -1,13 +1,16 @@
 //! This module provides interface functionalities and manages all the input/output part of the program
 
-use std::string::String;
 use std::io::{self, Write};
-use reversi::Side;
-use reversi::board::{BOARD_SIZE, Coord};
-use reversi::game::PlayerAction;
-use reversi::turn::{State, Turn};
-use {Result, Action, OtherAction};
+
+use reversi::{
+    Side,
+    board::{BOARD_SIZE, Coord},
+    game::PlayerAction,
+    turn::{State, Turn},
+};
 use termion::{color, style};
+
+use crate::{Action, OtherAction, Result};
 
 // ANSI version
 const DARK_DISK: char = '●';
@@ -29,16 +32,23 @@ pub enum UserCommand {
 const COLUMN_WIDTH: u8 = 25;
 
 fn ruler() -> String {
-	format!("\t{:-^1$}", "", COLUMN_WIDTH as usize)
+    format!("\t{:-^1$}", "", COLUMN_WIDTH as usize)
 }
 
 fn header(title: &str) -> String {
-	let formatted_title = format!("\t{:-^1$}", String::from(" ") + title + " ", COLUMN_WIDTH as usize);
-    format!("\n\n\n {}{}\n{}\n{}{}", style::Bold,
-	 								ruler(),
-									formatted_title,
-									ruler(),
-								 	style::Reset)
+    let formatted_title = format!(
+        "\t{:-^1$}",
+        String::from(" ") + title + " ",
+        COLUMN_WIDTH as usize
+    );
+    format!(
+        "\n\n\n {}{}\n{}\n{}{}",
+        style::Bold,
+        ruler(),
+        formatted_title,
+        ruler(),
+        style::Reset
+    )
 }
 
 const INTRO: &'static str = "\t  a simple Reversi game
@@ -64,7 +74,12 @@ const NEW_PLAYER_MENU: &'static str = "\th - Human Player
 \tq - Quit match";
 
 pub fn new_player_menu() {
-    println!("{}\n{}\n{}", header("CHOOSE PLAYER"), NEW_PLAYER_MENU, ruler());
+    println!(
+        "{}\n{}\n{}",
+        header("CHOOSE PLAYER"),
+        NEW_PLAYER_MENU,
+        ruler()
+    );
 }
 
 const COMMANDS_INFO: &'static str = "\n\n
@@ -100,7 +115,8 @@ Sometimes a game also happens to end before that, leaving empty cells on the boa
 \tWhen the game ends, the player with the most disks wins. \
 Ties are possible as well, if both players have the same number of disks.";
 
-const RUSTHELLO: &'static str = "\tTo play RUSThello, you first have to choose who is playing on each side, Dark and Light. \
+const RUSTHELLO: &'static str =
+    "\tTo play RUSThello, you first have to choose who is playing on each side, Dark and Light. \
 You can choose a human players or an AI. \
 Choose human for both players and challenge a friend, or test your skills against an AI, \
 or even relax as you watch two AIs competing against each other; any combination is possible!\n
@@ -118,11 +134,13 @@ pub fn help() {
 }
 
 pub fn credits() {
-    println!("{}\n\tRUSThello v. 2.2.0
+    println!(
+        "{}\n\tRUSThello v. 2.2.0
 	by Enrico Ghiorzi
 	Copyright (c) 2015-2017 by Enrico Ghiorzi
 	Released under the MIT license",
-		header("CREDITS"));
+        header("CREDITS")
+    );
 }
 
 /// Reads user's input
@@ -178,7 +196,6 @@ pub fn choose_new_player(side: Side) -> UserCommand {
 /// It `get_status` a human player's input and convert it into a move.
 /// If the move if illegal, it ask for another input until the given move is a legal one.
 pub fn human_make_move(turn: &Turn) -> Result<Action> {
-
     if let Some(side) = turn.get_state() {
         match side {
             Side::Dark => print!("\t{}Dark{}  moves: ", style::Bold, style::Reset),
@@ -200,8 +217,8 @@ pub fn human_make_move(turn: &Turn) -> Result<Action> {
 
                 for curr_char in input.chars() {
                     match curr_char {
-                        '1'...'8' => row = Some(curr_char as usize - '1' as usize),
-                        'a'...'h' => col = Some(curr_char as usize - 'a' as usize),
+                        '1'..='8' => row = Some(curr_char as usize - '1' as usize),
+                        'a'..='h' => col = Some(curr_char as usize - 'a' as usize),
                         _ => {}
                     }
                 }
@@ -229,32 +246,39 @@ pub fn draw_board(turn: &Turn) {
     let stdout = io::stdout();
     let mut board_to_string = stdout.lock();
     // Add column reference at the top
-    write!(board_to_string,
-           "\n\t{}                         {}\n",
-           color::Bg(color::LightGreen),
-           color::Bg(color::Reset))
-            .expect("Writing on buffer `board_to_string` failed!");
-    write!(board_to_string,
-           "\t{}{}     A B C D E F G H     {}{}\n",
-           color::Bg(color::LightGreen),
-           color::Fg(color::Black),
-           color::Fg(color::Reset),
-           color::Bg(color::Reset))
-            .expect("Writing on buffer `board_to_string` failed!");
+    write!(
+        board_to_string,
+        "\n\t{}                         {}\n",
+        color::Bg(color::LightGreen),
+        color::Bg(color::Reset)
+    )
+    .expect("Writing on buffer `board_to_string` failed!");
+    write!(
+        board_to_string,
+        "\t{}{}     A B C D E F G H     {}{}\n",
+        color::Bg(color::LightGreen),
+        color::Fg(color::Black),
+        color::Fg(color::Reset),
+        color::Bg(color::Reset)
+    )
+    .expect("Writing on buffer `board_to_string` failed!");
 
     // For every row…
     for row in 0..BOARD_SIZE {
         // Add a row reference to the left
-        write!(board_to_string,
-               "\t{}  {}{}{} {}",
-               color::Bg(color::LightGreen),
-               color::Fg(color::Black),
-               row + 1,
-               color::Fg(color::Reset),
-               color::Bg(color::Reset))
-                .expect("Writing on buffer `board_to_string` failed!");
+        write!(
+            board_to_string,
+            "\t{}  {}{}{} {}",
+            color::Bg(color::LightGreen),
+            color::Fg(color::Black),
+            row + 1,
+            color::Fg(color::Reset),
+            color::Bg(color::Reset)
+        )
+        .expect("Writing on buffer `board_to_string` failed!");
         // Set background color to green
-        write!(board_to_string, "{} ", color::Bg(color::Green)).expect("Writing on buffer `board_to_string` failed!");
+        write!(board_to_string, "{} ", color::Bg(color::Green))
+            .expect("Writing on buffer `board_to_string` failed!");
         // For every column, add the appropriate character depending on the content of the current cell
         for col in 0..BOARD_SIZE {
             let coord = Coord::new(row, col);
@@ -262,139 +286,166 @@ pub fn draw_board(turn: &Turn) {
                 // Light and Dark cells are represented by white and black bullets
                 Some(disk) => {
                     match disk.get_side() {
-                            Side::Dark => {
-                                write!(board_to_string,
-                                       "{}{}{}",
-                                       color::Fg(color::Black),
-                                       DARK_DISK,
-                                       color::Fg(color::Reset))
-                            }
-                            Side::Light => {
-                                write!(board_to_string,
-                                       "{}{}{}",
-                                       color::Fg(color::LightWhite),
-                                       LIGHT_DISK,
-                                       color::Fg(color::Reset))
-                            }
+                        Side::Dark => {
+                            write!(
+                                board_to_string,
+                                "{}{}{}",
+                                color::Fg(color::Black),
+                                DARK_DISK,
+                                color::Fg(color::Reset)
+                            )
                         }
-                        .expect("Writing on buffer `board_to_string` failed!");
+                        Side::Light => {
+                            write!(
+                                board_to_string,
+                                "{}{}{}",
+                                color::Fg(color::LightWhite),
+                                LIGHT_DISK,
+                                color::Fg(color::Reset)
+                            )
+                        }
+                    }
+                    .expect("Writing on buffer `board_to_string` failed!");
                 }
                 // An empty cell will display a plus or a multiplication sign if the current player can move in that cell
                 // or a little central dot otherwise
                 None => {
                     if turn.check_move(coord).is_ok() {
                         match turn.get_state() {
-                                Some(Side::Dark) => {
-                                    write!(board_to_string,
-                                           "{}{}{}",
-                                           color::Fg(color::LightBlack),
-                                           LEGAL_MOVE,
-                                           color::Fg(color::Reset))
-                                } // style::Faint, style::NoFaint,
-                                Some(Side::Light) => {
-                                    write!(board_to_string,
-                                           "{}{}{}",
-                                           color::Fg(color::White),
-                                           LEGAL_MOVE,
-                                           color::Fg(color::Reset))
-                                } // style::Faint, style::NoFaint,
-                                None => panic!("This should never happen!"),
-                            }
-                            .expect("Writing on buffer `board_to_string` failed!");
+                            Some(Side::Dark) => {
+                                write!(
+                                    board_to_string,
+                                    "{}{}{}",
+                                    color::Fg(color::LightBlack),
+                                    LEGAL_MOVE,
+                                    color::Fg(color::Reset)
+                                )
+                            } // style::Faint, style::NoFaint,
+                            Some(Side::Light) => {
+                                write!(
+                                    board_to_string,
+                                    "{}{}{}",
+                                    color::Fg(color::White),
+                                    LEGAL_MOVE,
+                                    color::Fg(color::Reset)
+                                )
+                            } // style::Faint, style::NoFaint,
+                            None => panic!("This should never happen!"),
+                        }
+                        .expect("Writing on buffer `board_to_string` failed!");
                     } else {
-                        write!(board_to_string,
-                               "{}{}{}",
-                               color::Fg(color::LightGreen),
-                               EMPTY_CELL,
-                               color::Fg(color::Reset))
-                                .expect("Writing on buffer `board_to_string` failed!");
+                        write!(
+                            board_to_string,
+                            "{}{}{}",
+                            color::Fg(color::LightGreen),
+                            EMPTY_CELL,
+                            color::Fg(color::Reset)
+                        )
+                        .expect("Writing on buffer `board_to_string` failed!");
                     }
                 }
             }
             write!(board_to_string, " ").expect("Writing on buffer `board_to_string` failed!");
         }
         // Reset background color
-        write!(board_to_string, "{}", color::Bg(color::Reset)).expect("Writing on buffer `board_to_string` failed!");
+        write!(board_to_string, "{}", color::Bg(color::Reset))
+            .expect("Writing on buffer `board_to_string` failed!");
 
         // Add a row reference to the right
-        write!(board_to_string,
-               "{} {}{}{}  {}\n",
-               color::Bg(color::LightGreen),
-               color::Fg(color::Black),
-               row + 1,
-               color::Fg(color::Reset),
-               color::Bg(color::Reset))
-                .expect("Writing on buffer `board_to_string` failed!");
+        write!(
+            board_to_string,
+            "{} {}{}{}  {}\n",
+            color::Bg(color::LightGreen),
+            color::Fg(color::Black),
+            row + 1,
+            color::Fg(color::Reset),
+            color::Bg(color::Reset)
+        )
+        .expect("Writing on buffer `board_to_string` failed!");
     }
 
     // Add column reference at the bottom
-    write!(board_to_string,
-           "\t{}{}     A B C D E F G H     {}{}",
-           color::Bg(color::LightGreen),
-           color::Fg(color::Black),
-           color::Fg(color::Reset),
-           color::Bg(color::Reset))
-            .expect("Writing on buffer `board_to_string` failed!");
+    write!(
+        board_to_string,
+        "\t{}{}     A B C D E F G H     {}{}",
+        color::Bg(color::LightGreen),
+        color::Fg(color::Black),
+        color::Fg(color::Reset),
+        color::Bg(color::Reset)
+    )
+    .expect("Writing on buffer `board_to_string` failed!");
 
     // Print current score and game info
     let (score_dark, score_light) = turn.get_score();
-    write!(board_to_string,
-           "\n\t{}                         {}",
-           color::Bg(color::LightGreen),
-           color::Bg(color::Reset))
-            .expect("Writing on buffer `board_to_string` failed!");
-    write!(board_to_string,
-           "\n\t{}{}       {:>2}{} ",
-           color::Bg(color::LightGreen),
-           color::Fg(color::Black),
-           score_dark,
-           color::Fg(color::Reset))
-            .expect("Writing on buffer `board_to_string` failed!");
+    write!(
+        board_to_string,
+        "\n\t{}                         {}",
+        color::Bg(color::LightGreen),
+        color::Bg(color::Reset)
+    )
+    .expect("Writing on buffer `board_to_string` failed!");
+    write!(
+        board_to_string,
+        "\n\t{}{}       {:>2}{} ",
+        color::Bg(color::LightGreen),
+        color::Fg(color::Black),
+        score_dark,
+        color::Fg(color::Reset)
+    )
+    .expect("Writing on buffer `board_to_string` failed!");
     match turn.get_state() {
-            Some(side) if side == Side::Dark => {
-                write!(board_to_string,
-                       "{}{}{}{}{}   {}{}{}",
-                       color::Fg(color::Black),
-                       style::Blink,
-                       DARK_DISK,
-                       style::NoBlink,
-                       color::Fg(color::Reset),
-                       color::Fg(color::LightWhite),
-                       LIGHT_DISK,
-                       color::Fg(color::Reset))
-            }
-            Some(side) if side == Side::Light => {
-                write!(board_to_string,
-                       "{}{}{}   {}{}{}{}{}",
-                       color::Fg(color::Black),
-                       DARK_DISK,
-                       color::Fg(color::Reset),
-                       color::Fg(color::LightWhite),
-                       style::Blink,
-                       LIGHT_DISK,
-                       style::NoBlink,
-                       color::Fg(color::Reset))
-            }
-            None => {
-                write!(board_to_string,
-                       "{}{}{}   {}{}{}",
-                       color::Fg(color::Black),
-                       DARK_DISK,
-                       color::Fg(color::Reset),
-                       color::Fg(color::LightWhite),
-                       LIGHT_DISK,
-                       color::Fg(color::Reset))
-            }
-            _ => unreachable!(),
+        Some(side) if side == Side::Dark => {
+            write!(
+                board_to_string,
+                "{}{}{}{}{}   {}{}{}",
+                color::Fg(color::Black),
+                style::Blink,
+                DARK_DISK,
+                style::NoBlink,
+                color::Fg(color::Reset),
+                color::Fg(color::LightWhite),
+                LIGHT_DISK,
+                color::Fg(color::Reset)
+            )
         }
-        .expect("Writing on buffer `board_to_string` failed!");
-    write!(board_to_string,
-           " {}{:<2}       {}{}\n\n",
-           color::Fg(color::LightWhite),
-           score_light,
-           color::Fg(color::Reset),
-           color::Bg(color::Reset))
-            .expect("Writing on buffer `board_to_string` failed!");
+        Some(side) if side == Side::Light => {
+            write!(
+                board_to_string,
+                "{}{}{}   {}{}{}{}{}",
+                color::Fg(color::Black),
+                DARK_DISK,
+                color::Fg(color::Reset),
+                color::Fg(color::LightWhite),
+                style::Blink,
+                LIGHT_DISK,
+                style::NoBlink,
+                color::Fg(color::Reset)
+            )
+        }
+        None => {
+            write!(
+                board_to_string,
+                "{}{}{}   {}{}{}",
+                color::Fg(color::Black),
+                DARK_DISK,
+                color::Fg(color::Reset),
+                color::Fg(color::LightWhite),
+                LIGHT_DISK,
+                color::Fg(color::Reset)
+            )
+        }
+        _ => unreachable!(),
+    }
+    .expect("Writing on buffer `board_to_string` failed!");
+    write!(
+        board_to_string,
+        " {}{:<2}       {}{}\n\n",
+        color::Fg(color::LightWhite),
+        score_light,
+        color::Fg(color::Reset),
+        color::Bg(color::Reset)
+    )
+    .expect("Writing on buffer `board_to_string` failed!");
     board_to_string
         .flush()
         .expect("Flushing buffer `board_to_string` failed!");
@@ -405,18 +456,22 @@ pub fn move_message(side: Side, coord: Coord) {
     let char_col = (b'a' + (coord.get_col() as u8)) as char;
     match side {
         Side::Dark => {
-            println!("\t{}Dark{}  moves: {}{}",
-                     style::Bold,
-                     style::Reset,
-                     char_col,
-                     coord.get_row() + 1)
+            println!(
+                "\t{}Dark{}  moves: {}{}",
+                style::Bold,
+                style::Reset,
+                char_col,
+                coord.get_row() + 1
+            )
         }
         Side::Light => {
-            println!("\t{}Light{} moves: {}{}",
-                     style::Bold,
-                     style::Reset,
-                     char_col,
-                     coord.get_row() + 1)
+            println!(
+                "\t{}Light{} moves: {}{}",
+                style::Bold,
+                style::Reset,
+                char_col,
+                coord.get_row() + 1
+            )
         }
     }
 }
@@ -428,21 +483,24 @@ pub fn endgame_message(winner: Option<Side>) {
         Some(Side::Light) => println!("\t{}Light wins{}!", style::Bold, style::Reset),
         None => println!("\t{}Tie{}!", style::Bold, style::Reset),
     }
-
 }
 
 /// Print a last message before a player quits the game
 pub fn quitting_message(state: State) {
     match state {
         Some(Side::Dark) => {
-            println!("\t{}Dark{} is running away, the coward!",
-                     style::Bold,
-                     style::Reset)
+            println!(
+                "\t{}Dark{} is running away, the coward!",
+                style::Bold,
+                style::Reset
+            )
         }
         Some(Side::Light) => {
-            println!("\t{}Light{} is running away, the coward!",
-                     style::Bold,
-                     style::Reset)
+            println!(
+                "\t{}Light{} is running away, the coward!",
+                style::Bold,
+                style::Reset
+            )
         }
         None => println!("\n\t{}Goodbye!{}", style::Bold, style::Reset),
     }
@@ -452,14 +510,18 @@ pub fn quitting_message(state: State) {
 pub fn no_undo_message(undecided: Side) {
     match undecided {
         Side::Dark => {
-            println!("\tThere is no move {}Dark{} can undo.",
-                     style::Bold,
-                     style::Reset)
+            println!(
+                "\tThere is no move {}Dark{} can undo.",
+                style::Bold,
+                style::Reset
+            )
         }
         Side::Light => {
-            println!("\tThere is no move {}Light{} can undo.",
-                     style::Bold,
-                     style::Reset)
+            println!(
+                "\tThere is no move {}Light{} can undo.",
+                style::Bold,
+                style::Reset
+            )
         }
     }
 }

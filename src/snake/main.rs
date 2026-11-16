@@ -1,13 +1,10 @@
-extern crate termion;
-extern crate extra;
-
-use termion::{async_stdin, clear, color, cursor, style};
-use termion::raw::IntoRawMode;
-use std::io::{stdout, stdin, Read, Write};
-use std::time::{Instant, Duration};
 use std::collections::VecDeque;
+use std::io::{Read, Write, stdout};
 use std::thread::sleep;
+use std::time::{Duration, Instant};
+
 use extra::rand::Randomizer;
+use termion::{async_stdin, clear, color, cursor, raw::IntoRawMode, style};
 
 mod graphics {
     pub const TOP_LEFT_CORNER: &'static str = "╔";
@@ -33,7 +30,6 @@ mod graphics {
                                                  ║ k ┆ up         to BEGIN!     ║\n\r\
                                                  ║ l ┆ right                    ║\n\r\
                                                  ╚═══╧══════════════════════════╝";
-
 }
 
 use self::graphics::*;
@@ -163,24 +159,66 @@ impl<R: Read, W: Write> Game<R, W> {
     ///
     /// This will display the starting play area.
     fn reset(&mut self) {
-        write!(self.stdout, "{}{}", clear::All, style::Reset);
+        let _ = write!(self.stdout, "{}{}", clear::All, style::Reset);
 
         self.draw_walls();
 
         self.snake = Snake {
             direction: Direction::Right,
             body: vec![
-                BodyPart { x: 10, y: 10, direction: Direction::Right},
-                BodyPart { x: 11, y: 10, direction: Direction::Right},
-                BodyPart { x: 12, y: 10, direction: Direction::Right},
-                BodyPart { x: 13, y: 10, direction: Direction::Right},
-                BodyPart { x: 14, y: 10, direction: Direction::Right},
-                BodyPart { x: 15, y: 10, direction: Direction::Right},
-                BodyPart { x: 16, y: 10, direction: Direction::Right},
-                BodyPart { x: 17, y: 10, direction: Direction::Right},
-                BodyPart { x: 18, y: 10, direction: Direction::Right},
-                BodyPart { x: 19, y: 10, direction: Direction::Right},
-            ].into_iter().collect(),
+                BodyPart {
+                    x: 10,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+                BodyPart {
+                    x: 11,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+                BodyPart {
+                    x: 12,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+                BodyPart {
+                    x: 13,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+                BodyPart {
+                    x: 14,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+                BodyPart {
+                    x: 15,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+                BodyPart {
+                    x: 16,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+                BodyPart {
+                    x: 17,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+                BodyPart {
+                    x: 18,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+                BodyPart {
+                    x: 19,
+                    y: 10,
+                    direction: Direction::Right,
+                },
+            ]
+            .into_iter()
+            .collect(),
         };
 
         self.food = Food {
@@ -208,7 +246,7 @@ impl<R: Read, W: Write> Game<R, W> {
             b'j' | b's' => self.turn_snake(Direction::Down),
             b'h' | b'a' => self.turn_snake(Direction::Left),
             b'l' | b'd' => self.turn_snake(Direction::Right),
-            _ => {},
+            _ => {}
         }
 
         self.move_snake();
@@ -220,11 +258,16 @@ impl<R: Read, W: Write> Game<R, W> {
     fn check_game_over(&mut self) -> bool {
         let head = &self.snake.body.back().unwrap();
 
-        self.snake.body.iter().filter(|part| (head.x, head.y) == (part.x, part.y)).count() > 1
-        || head.x == 0
-        || head.y == 0
-        || head.x == self.width as u16
-        || head.y == self.height as u16 - 1
+        self.snake
+            .body
+            .iter()
+            .filter(|part| (head.x, head.y) == (part.x, part.y))
+            .count()
+            > 1
+            || head.x == 0
+            || head.y == 0
+            || head.x == self.width as u16
+            || head.y == self.height as u16 - 1
     }
 
     /// Grows the Snake's tail
@@ -294,7 +337,7 @@ impl<R: Read, W: Write> Game<R, W> {
         self.snake.body.push_back(BodyPart {
             x: x,
             y: y,
-            direction: direction
+            direction: direction,
         });
     }
 
@@ -323,7 +366,12 @@ impl<R: Read, W: Write> Game<R, W> {
 
     fn game_over(&mut self) -> bool {
         write!(self.stdout, "{}{}", cursor::Goto(1, 1), GAME_OVER).unwrap();
-        write!(self.stdout, "{}", cursor::Goto((self.width as u16 / 2) - 2, self.height as u16 / 2 + 1)).unwrap();
+        write!(
+            self.stdout,
+            "{}",
+            cursor::Goto((self.width as u16 / 2) - 2, self.height as u16 / 2 + 1)
+        )
+        .unwrap();
         write!(self.stdout, "SCORE: {}", self.score).unwrap();
         self.stdout.flush().unwrap();
 
@@ -335,13 +383,15 @@ impl<R: Read, W: Write> Game<R, W> {
             match buf[0] {
                 b'r' => return true,
                 b'q' => return false,
-                _ => {},
+                _ => {}
             }
         }
     }
 
     fn draw_horizontal_line(&mut self, chr: &str, width: u16) {
-        for _ in 0..width { self.stdout.write(chr.as_bytes()).unwrap(); }
+        for _ in 0..width {
+            self.stdout.write(chr.as_bytes()).unwrap();
+        }
     }
 
     /// Move the snake's food.
@@ -350,21 +400,31 @@ impl<R: Read, W: Write> Game<R, W> {
             let x = (self.rand.read_u8() as u16 % (self.width as u16 - 2)) + 1;
             let y = (self.rand.read_u8() as u16 % (self.height as u16 - 2)) + 1;
 
-            if self.snake.body.iter().filter(|part| {
-                (x, y) == (part.x, part.y)
-            }).next().is_some() {
+            if self
+                .snake
+                .body
+                .iter()
+                .filter(|part| (x, y) == (part.x, part.y))
+                .next()
+                .is_some()
+            {
                 continue;
             } else {
                 self.food.x = x;
                 self.food.y = y;
                 break;
             }
-        };
+        }
     }
 
     /// Draws the snake's food.
     fn draw_food(&mut self) {
-        write!(self.stdout, "{}", cursor::Goto(self.food.x + 1, self.food.y + 1)).unwrap();
+        write!(
+            self.stdout,
+            "{}",
+            cursor::Goto(self.food.x + 1, self.food.y + 1)
+        )
+        .unwrap();
         self.stdout.write(FOOD.as_bytes()).unwrap();
     }
 
@@ -373,8 +433,12 @@ impl<R: Read, W: Write> Game<R, W> {
         for part in &self.snake.body {
             write!(self.stdout, "{}", cursor::Goto(part.x + 1, part.y + 1)).unwrap();
             match part.direction {
-                Direction::Up | Direction::Down => self.stdout.write(VERTICAL_SNAKE_BODY.as_bytes()).unwrap(),
-                Direction::Left | Direction::Right => self.stdout.write(HORIZONTAL_SNAKE_BODY.as_bytes()).unwrap(),
+                Direction::Up | Direction::Down => {
+                    self.stdout.write(VERTICAL_SNAKE_BODY.as_bytes()).unwrap()
+                }
+                Direction::Left | Direction::Right => {
+                    self.stdout.write(HORIZONTAL_SNAKE_BODY.as_bytes()).unwrap()
+                }
             };
         }
 
@@ -394,17 +458,47 @@ impl<R: Read, W: Write> Game<R, W> {
         write!(self.stdout, "{}{}", cursor::Goto(1, 1), TOP_LEFT_CORNER).unwrap();
         write!(self.stdout, "{}", cursor::Goto(2, 1)).unwrap();
         self.draw_horizontal_line(HORIZONTAL_WALL, width - 2);
-        write!(self.stdout, "{}{}", cursor::Goto(width, 1), TOP_RIGHT_CORNER).unwrap();
+        write!(
+            self.stdout,
+            "{}{}",
+            cursor::Goto(width, 1),
+            TOP_RIGHT_CORNER
+        )
+        .unwrap();
 
         for y in 1..height {
-            write!(self.stdout, "{}{}", cursor::Goto(1, y as u16 + 1), VERTICAL_WALL).unwrap();
-            write!(self.stdout, "{}{}", cursor::Goto(self.width as u16, y as u16 + 1), VERTICAL_WALL).unwrap();
+            write!(
+                self.stdout,
+                "{}{}",
+                cursor::Goto(1, y as u16 + 1),
+                VERTICAL_WALL
+            )
+            .unwrap();
+            write!(
+                self.stdout,
+                "{}{}",
+                cursor::Goto(self.width as u16, y as u16 + 1),
+                VERTICAL_WALL
+            )
+            .unwrap();
         }
 
-        write!(self.stdout, "{}{}", cursor::Goto(1, height), BOTTOM_LEFT_CORNER).unwrap();
+        write!(
+            self.stdout,
+            "{}{}",
+            cursor::Goto(1, height),
+            BOTTOM_LEFT_CORNER
+        )
+        .unwrap();
         write!(self.stdout, "{}", cursor::Goto(2, height)).unwrap();
         self.draw_horizontal_line(HORIZONTAL_WALL, width - 2);
-        write!(self.stdout, "{}{}", cursor::Goto(width, height), BOTTOM_RIGHT_CORNER).unwrap();
+        write!(
+            self.stdout,
+            "{}{}",
+            cursor::Goto(width, height),
+            BOTTOM_RIGHT_CORNER
+        )
+        .unwrap();
 
         write!(self.stdout, "{}", color::Fg(color::Reset)).unwrap();
     }
@@ -428,10 +522,7 @@ fn init(width: usize, height: usize) {
             direction: Direction::Right,
             body: VecDeque::new(),
         },
-        food: Food {
-            x: 0,
-            y: 0,
-        },
+        food: Food { x: 0, y: 0 },
         score: 0,
         speed: 0,
         rand: Randomizer::new(0),
@@ -440,7 +531,14 @@ fn init(width: usize, height: usize) {
     game.reset();
     game.start();
 
-    write!(game.stdout, "{}{}{}", clear::All, style::Reset, cursor::Goto(1, 1)).unwrap();
+    write!(
+        game.stdout,
+        "{}{}{}",
+        clear::All,
+        style::Reset,
+        cursor::Goto(1, 1)
+    )
+    .unwrap();
     game.stdout.flush().unwrap();
 }
 

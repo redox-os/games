@@ -2,16 +2,17 @@
 /// * Randomly generated walls
 /// * User-defined width and height
 /// * Tune speed, walls for better gameplay
-extern crate termion;
-use termion::{async_stdin, clear, cursor, style};
-use termion::raw::{IntoRawMode, RawTerminal};
-
 use std::collections::VecDeque;
-
-use std::io::{self, Write, Read};
+use std::io::{self, Read, Write};
+use std::os::fd::AsFd;
 use std::thread;
 use std::time::Duration;
 
+use termion::{
+    async_stdin, clear, cursor,
+    raw::{IntoRawMode, RawTerminal},
+    style,
+};
 
 const BIRD_CHAR: u8 = b'@';
 const WALL_CHAR: u8 = b'#';
@@ -28,7 +29,6 @@ const WELCOME_SCREEN: &'static str = "+=====================+\n\r\
                                       | q     to quit       |\n\r\
                                       +=====================+";
 
-
 /// A flappy bird game
 struct Game<R, W: Write> {
     /// The walls currently on the screen
@@ -44,7 +44,6 @@ struct Game<R, W: Write> {
     stdin: R,
 }
 
-
 struct Wall {
     pub gap_width: usize,
     pub gap_start: usize,
@@ -59,19 +58,23 @@ impl Wall {
     }
 }
 
-
 impl<R: Read, W: Write> Game<R, W> {
     /// Construct the default game
-    fn new(stdin: R, stdout: W) -> Game<R, RawTerminal<W>> {
+    fn new(stdin: R, stdout: W) -> Game<R, RawTerminal<W>>
+    where
+        W: AsFd,
+    {
         Game {
-            walls: vec![Wall::new(10, 5),
-                        Wall::new(8, 4),
-                        Wall::new(12, 14),
-                        Wall::new(8, 10),
-                        Wall::new(8, 7),
-                        Wall::new(7, 8)]
-                       .into_iter()
-                       .collect(),
+            walls: vec![
+                Wall::new(10, 5),
+                Wall::new(8, 4),
+                Wall::new(12, 14),
+                Wall::new(8, 10),
+                Wall::new(8, 7),
+                Wall::new(7, 8),
+            ]
+            .into_iter()
+            .collect(),
             closest_wall: 30,
             height: 15.0,
             velocity: 0.0,
@@ -85,7 +88,16 @@ impl<R: Read, W: Write> Game<R, W> {
     fn start(&mut self) {
         self.init();
 
-        write!(self.stdout, "{}{}{}{}{}", clear::All, style::Reset, cursor::Goto(1, 1), cursor::Hide, WELCOME_SCREEN).unwrap();
+        write!(
+            self.stdout,
+            "{}{}{}{}{}",
+            clear::All,
+            style::Reset,
+            cursor::Goto(1, 1),
+            cursor::Hide,
+            WELCOME_SCREEN
+        )
+        .unwrap();
         self.stdout.flush().unwrap();
 
         loop {
@@ -117,7 +129,6 @@ impl<R: Read, W: Write> Game<R, W> {
         }
     }
 
-
     fn step(&mut self) {
         self.height -= self.velocity;
         self.velocity -= GRAVITY;
@@ -131,7 +142,6 @@ impl<R: Read, W: Write> Game<R, W> {
         }
         self.distance += 1;
     }
-
 
     fn draw(&mut self) {
         write!(self.stdout, "{}{}", clear::All, cursor::Goto(1, 1)).unwrap();
@@ -192,7 +202,6 @@ impl<R: Read, W: Write> Game<R, W> {
         self.stdout.write(b"\n\r").unwrap();
     }
 
-
     fn game_over(&self) -> bool {
         if self.closest_wall == 0 {
             if let Some(wall) = self.walls.get(0) {
@@ -221,14 +230,23 @@ impl<R: Read, W: Write> Game<R, W> {
     }
 }
 
-
 impl<R, W: Write> Drop for Game<R, W> {
     fn drop(&mut self) {
         // When done, restore the defaults to avoid messing with the terminal.
         // (same as in ice and minesweeper)
-        write!(self.stdout, "{}{}{}{}", clear::All, style::Reset, cursor::Goto(1, 1), cursor::Show).unwrap();
+        write!(
+            self.stdout,
+            "{}{}{}{}",
+            clear::All,
+            style::Reset,
+            cursor::Goto(1, 1),
+            cursor::Show
+        )
+        .unwrap();
         self.stdout.write(b"Distance traveled: ").unwrap();
-        self.stdout.write(self.distance.to_string().as_bytes()).unwrap();
+        self.stdout
+            .write(self.distance.to_string().as_bytes())
+            .unwrap();
         self.stdout.write(b"\n\r").unwrap();
     }
 }

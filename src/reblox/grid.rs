@@ -1,16 +1,16 @@
 use std::time::Duration;
+
 use extra::rand::Randomizer;
 
 pub const GRID_WIDTH: u8 = 10;
 pub const GRID_HEIGHT: u8 = 20;
 const START_BLOCK_SPEED_NANOSEC: u32 = 2000000000;
 const END_BLOCK_SPEED_NANOSEC: u32 = 50000000;
-const BLOCK_SPEED_STEP: u32 =
-    (START_BLOCK_SPEED_NANOSEC - END_BLOCK_SPEED_NANOSEC) / 255;
+const BLOCK_SPEED_STEP: u32 = (START_BLOCK_SPEED_NANOSEC - END_BLOCK_SPEED_NANOSEC) / 255;
 const LINES_TO_CLEAR_TO_LVL_UP: u8 = 10;
 const BLOCK_COLLECTION_SIZE: u8 = 3;
 
-#[derive(PartialEq,Eq,Clone,Copy)]
+#[derive(PartialEq, Eq, Clone, Copy)]
 pub enum BlockType {
     I,
     J,
@@ -59,7 +59,8 @@ impl NextBlockCollection {
 
     fn generate_collection(&mut self) {
         for i in 0..=6 {
-            self.collection.push((BlockType::num_to_block(i), BLOCK_COLLECTION_SIZE));
+            self.collection
+                .push((BlockType::num_to_block(i), BLOCK_COLLECTION_SIZE));
         }
     }
 
@@ -112,66 +113,154 @@ pub struct BlockPos {
 }
 
 impl BlockPos {
-    pub fn new(pos: u8, rotation:u8, block_type: BlockType, grid_width: u8) -> BlockPos {
+    pub fn new(pos: u8, rotation: u8, block_type: BlockType, grid_width: u8) -> BlockPos {
         let br_type = block_type as u8 + rotation * 7;
         match br_type {
             // type I rot 0
-            0 => BlockPos{positions: [pos - grid_width, pos, pos + grid_width, pos - grid_width * 2]},
+            0 => BlockPos {
+                positions: [
+                    pos - grid_width,
+                    pos,
+                    pos + grid_width,
+                    pos - grid_width * 2,
+                ],
+            },
             // type J rot 0
-            1 => BlockPos{positions: [pos - grid_width, pos, pos + grid_width, pos - grid_width - 1]},
+            1 => BlockPos {
+                positions: [
+                    pos - grid_width,
+                    pos,
+                    pos + grid_width,
+                    pos - grid_width - 1,
+                ],
+            },
             // type L rot 0
-            2 => BlockPos{positions: [pos - grid_width, pos, pos + grid_width, pos - grid_width + 1]},
+            2 => BlockPos {
+                positions: [
+                    pos - grid_width,
+                    pos,
+                    pos + grid_width,
+                    pos - grid_width + 1,
+                ],
+            },
             // type O rot 0
-            3 => BlockPos{positions: [pos, pos + 1, pos - grid_width, pos - grid_width + 1]},
+            3 => BlockPos {
+                positions: [pos, pos + 1, pos - grid_width, pos - grid_width + 1],
+            },
             // type S rot 0
-            4 => BlockPos{positions: [pos, pos + 1, pos - grid_width, pos - grid_width - 1]},
+            4 => BlockPos {
+                positions: [pos, pos + 1, pos - grid_width, pos - grid_width - 1],
+            },
             // type T rot 0
-            5 => BlockPos{positions: [pos - 1, pos, pos + 1, pos - grid_width]},
+            5 => BlockPos {
+                positions: [pos - 1, pos, pos + 1, pos - grid_width],
+            },
             // type Z rot 0
-            6 => BlockPos{positions: [pos - 1, pos, pos - grid_width, pos - grid_width + 1]},
+            6 => BlockPos {
+                positions: [pos - 1, pos, pos - grid_width, pos - grid_width + 1],
+            },
             // type I rot 1
-            7 => BlockPos{positions: [pos + 1, pos, pos - 1, pos - 2]},
+            7 => BlockPos {
+                positions: [pos + 1, pos, pos - 1, pos - 2],
+            },
             // type J rot 1
-            8 => BlockPos{positions: [pos + 1, pos, pos - 1, pos + grid_width - 1]},
+            8 => BlockPos {
+                positions: [pos + 1, pos, pos - 1, pos + grid_width - 1],
+            },
             // type L rot 1
-            9 => BlockPos{positions: [pos + 1, pos, pos - 1, pos - grid_width - 1]},
+            9 => BlockPos {
+                positions: [pos + 1, pos, pos - 1, pos - grid_width - 1],
+            },
             // type O rot 1
-            10 => BlockPos{positions: [pos, pos - 1, pos - grid_width, pos - grid_width - 1]},
+            10 => BlockPos {
+                positions: [pos, pos - 1, pos - grid_width, pos - grid_width - 1],
+            },
             // type S rot 1
-            11 => BlockPos{positions: [pos - grid_width, pos, pos - 1, pos + grid_width - 1]},
+            11 => BlockPos {
+                positions: [pos - grid_width, pos, pos - 1, pos + grid_width - 1],
+            },
             // type T rot 1
-            12 => BlockPos{positions: [pos + grid_width, pos, pos - grid_width, pos - 1]},
+            12 => BlockPos {
+                positions: [pos + grid_width, pos, pos - grid_width, pos - 1],
+            },
             // type Z rot 1
-            13 => BlockPos{positions: [pos + grid_width, pos, pos - 1, pos - grid_width - 1]},
+            13 => BlockPos {
+                positions: [pos + grid_width, pos, pos - 1, pos - grid_width - 1],
+            },
             // type I rot 2
-            14 => BlockPos{positions: [pos - grid_width, pos, pos + grid_width, pos - grid_width * 2]},
+            14 => BlockPos {
+                positions: [
+                    pos - grid_width,
+                    pos,
+                    pos + grid_width,
+                    pos - grid_width * 2,
+                ],
+            },
             // type J rot 2
-            15 => BlockPos{positions: [pos - grid_width, pos, pos + grid_width, pos + grid_width + 1]},
+            15 => BlockPos {
+                positions: [
+                    pos - grid_width,
+                    pos,
+                    pos + grid_width,
+                    pos + grid_width + 1,
+                ],
+            },
             // type L rot 2
-            16 => BlockPos{positions: [pos - grid_width, pos, pos + grid_width, pos + grid_width - 1]},
+            16 => BlockPos {
+                positions: [
+                    pos - grid_width,
+                    pos,
+                    pos + grid_width,
+                    pos + grid_width - 1,
+                ],
+            },
             // type O rot 2
-            17 => BlockPos{positions: [pos, pos - 1, pos + grid_width, pos + grid_width - 1]},
+            17 => BlockPos {
+                positions: [pos, pos - 1, pos + grid_width, pos + grid_width - 1],
+            },
             // type S rot 2
-            18 => BlockPos{positions: [pos - 1, pos, pos + grid_width, pos + grid_width + 1]},
+            18 => BlockPos {
+                positions: [pos - 1, pos, pos + grid_width, pos + grid_width + 1],
+            },
             // type T rot 2
-            19 => BlockPos{positions: [pos - 1, pos, pos + 1, pos + grid_width]},
+            19 => BlockPos {
+                positions: [pos - 1, pos, pos + 1, pos + grid_width],
+            },
             // type Z rot 2
-            20 => BlockPos{positions: [pos + 1, pos, pos + grid_width, pos + grid_width - 1]},
+            20 => BlockPos {
+                positions: [pos + 1, pos, pos + grid_width, pos + grid_width - 1],
+            },
             // type I rot 3
-            21 => BlockPos{positions: [pos + 1, pos, pos - 1, pos - 2]},
+            21 => BlockPos {
+                positions: [pos + 1, pos, pos - 1, pos - 2],
+            },
             // type J rot 3
-            22 => BlockPos{positions: [pos - 1, pos, pos + 1, pos - grid_width + 1]},
+            22 => BlockPos {
+                positions: [pos - 1, pos, pos + 1, pos - grid_width + 1],
+            },
             // type L rot 3
-            23 => BlockPos{positions: [pos - 1, pos, pos + 1, pos + grid_width + 1]},
+            23 => BlockPos {
+                positions: [pos - 1, pos, pos + 1, pos + grid_width + 1],
+            },
             // type O rot 3
-            24 => BlockPos{positions: [pos, pos + 1, pos + grid_width, pos + grid_width + 1]},
+            24 => BlockPos {
+                positions: [pos, pos + 1, pos + grid_width, pos + grid_width + 1],
+            },
             // type S rot 3
-            25 => BlockPos{positions: [pos + grid_width, pos, pos + 1, pos - grid_width + 1]},
+            25 => BlockPos {
+                positions: [pos + grid_width, pos, pos + 1, pos - grid_width + 1],
+            },
             // type T rot 3
-            26 => BlockPos{positions: [pos + 1, pos + grid_width, pos, pos - grid_width]},
+            26 => BlockPos {
+                positions: [pos + 1, pos + grid_width, pos, pos - grid_width],
+            },
             // type Z rot 3
-            27 => BlockPos{positions: [pos - grid_width, pos, pos + 1, pos + grid_width + 1]},
-            _ => BlockPos{positions: [0, 0, 0, 0]},
+            27 => BlockPos {
+                positions: [pos - grid_width, pos, pos + 1, pos + grid_width + 1],
+            },
+            _ => BlockPos {
+                positions: [0, 0, 0, 0],
+            },
         }
     }
 }
@@ -288,8 +377,13 @@ impl Grid {
             self.elapsed_time = self.elapsed_time - self.cached_fall_rate;
             match self.falling_type {
                 BlockType::None => self.generate_falling(),
-                BlockType::I | BlockType::J | BlockType::L | BlockType::O |
-                BlockType::S | BlockType::T | BlockType::Z => self.simulate_falling(),
+                BlockType::I
+                | BlockType::J
+                | BlockType::L
+                | BlockType::O
+                | BlockType::S
+                | BlockType::T
+                | BlockType::Z => self.simulate_falling(),
                 _ => panic!("fn Grid::update: falling_type is invalid type!"),
             }
         }
@@ -302,23 +396,36 @@ impl Grid {
     /// At level 0, fall at START_BLOCK_SPEED_NANOSEC
     /// At level 255, fall at END_BLOCK_SPEED_NANOSEC
     fn fall_rate(&self) -> Duration {
-        Duration::new(0, START_BLOCK_SPEED_NANOSEC - BLOCK_SPEED_STEP * self.level as u32)
+        Duration::new(
+            0,
+            START_BLOCK_SPEED_NANOSEC - BLOCK_SPEED_STEP * self.level as u32,
+        )
     }
 
     fn generate_falling(&mut self) {
         self.check_lines();
-        self.falling_pos = Grid1D::from(Grid2D { x: GRID_WIDTH / 2, y: GRID_HEIGHT - 1, width: GRID_WIDTH }).x;
+        self.falling_pos = Grid1D::from(Grid2D {
+            x: GRID_WIDTH / 2,
+            y: GRID_HEIGHT - 1,
+            width: GRID_WIDTH,
+        })
+        .x;
         self.falling_type = self.next_falling_type;
         self.falling_rot = self.next_falling_rot;
         self.next_falling_type = self.next_block_collection.next(&mut self.rng);
         self.next_falling_rot = self.rng.read_u8() % 4;
-        let piece_pos = BlockPos::new(self.falling_pos, self.falling_rot, self.falling_type, GRID_WIDTH).positions;
+        let piece_pos = BlockPos::new(
+            self.falling_pos,
+            self.falling_rot,
+            self.falling_type,
+            GRID_WIDTH,
+        )
+        .positions;
         for i in 0..4 {
             if self.grid[piece_pos[i] as usize] != BlockType::None {
                 self.dead = true;
                 return;
-            }
-            else {
+            } else {
                 self.grid[piece_pos[i] as usize] = self.falling_type;
             }
         }
@@ -328,13 +435,21 @@ impl Grid {
         if self.falling_type == BlockType::None || self.dead {
             return;
         }
-        let piece_pos = BlockPos::new(self.falling_pos, self.falling_rot, self.falling_type, GRID_WIDTH).positions;
+        let piece_pos = BlockPos::new(
+            self.falling_pos,
+            self.falling_rot,
+            self.falling_type,
+            GRID_WIDTH,
+        )
+        .positions;
         for i in 0..4 {
             self.grid[piece_pos[i] as usize] = BlockType::None;
         }
         let mut can_fall = true;
         for i in 0..4 {
-            if piece_pos[i] < GRID_WIDTH || self.grid[(piece_pos[i] - GRID_WIDTH) as usize] != BlockType::None {
+            if piece_pos[i] < GRID_WIDTH
+                || self.grid[(piece_pos[i] - GRID_WIDTH) as usize] != BlockType::None
+            {
                 can_fall = false;
                 break;
             }
@@ -344,8 +459,7 @@ impl Grid {
                 self.grid[(piece_pos[i] - GRID_WIDTH) as usize] = self.falling_type;
             }
             self.falling_pos -= GRID_WIDTH;
-        }
-        else {
+        } else {
             for i in 0..4 {
                 self.grid[piece_pos[i] as usize] = self.falling_type;
             }
@@ -361,7 +475,13 @@ impl Grid {
             return;
         }
         self.held_changed = false;
-        let piece_pos = BlockPos::new(self.falling_pos, self.falling_rot, self.falling_type, GRID_WIDTH).positions;
+        let piece_pos = BlockPos::new(
+            self.falling_pos,
+            self.falling_rot,
+            self.falling_type,
+            GRID_WIDTH,
+        )
+        .positions;
         for i in 0..4 {
             self.grid[piece_pos[i] as usize] = BlockType::None;
         }
@@ -392,13 +512,21 @@ impl Grid {
         if self.falling_type == BlockType::None || self.dead {
             return;
         }
-        let piece_pos = BlockPos::new(self.falling_pos, self.falling_rot, self.falling_type, GRID_WIDTH).positions;
+        let piece_pos = BlockPos::new(
+            self.falling_pos,
+            self.falling_rot,
+            self.falling_type,
+            GRID_WIDTH,
+        )
+        .positions;
         for i in 0..4 {
             self.grid[piece_pos[i] as usize] = BlockType::None;
         }
         let mut can_move = true;
         for i in 0..4 {
-            if piece_pos[i] % GRID_WIDTH == 0 || self.grid[(piece_pos[i] - 1) as usize] != BlockType::None {
+            if piece_pos[i] % GRID_WIDTH == 0
+                || self.grid[(piece_pos[i] - 1) as usize] != BlockType::None
+            {
                 can_move = false;
                 break;
             }
@@ -408,8 +536,7 @@ impl Grid {
                 self.grid[(piece_pos[i] - 1) as usize] = self.falling_type;
             }
             self.falling_pos -= 1;
-        }
-        else {
+        } else {
             for i in 0..4 {
                 self.grid[piece_pos[i] as usize] = self.falling_type;
             }
@@ -420,13 +547,21 @@ impl Grid {
         if self.falling_type == BlockType::None || self.dead {
             return;
         }
-        let piece_pos = BlockPos::new(self.falling_pos, self.falling_rot, self.falling_type, GRID_WIDTH).positions;
+        let piece_pos = BlockPos::new(
+            self.falling_pos,
+            self.falling_rot,
+            self.falling_type,
+            GRID_WIDTH,
+        )
+        .positions;
         for i in 0..4 {
             self.grid[piece_pos[i] as usize] = BlockType::None;
         }
         let mut can_move = true;
         for i in 0..4 {
-            if piece_pos[i] % GRID_WIDTH == GRID_WIDTH - 1 || self.grid[(piece_pos[i] + 1) as usize] != BlockType::None {
+            if piece_pos[i] % GRID_WIDTH == GRID_WIDTH - 1
+                || self.grid[(piece_pos[i] + 1) as usize] != BlockType::None
+            {
                 can_move = false;
                 break;
             }
@@ -436,8 +571,7 @@ impl Grid {
                 self.grid[(piece_pos[i] + 1) as usize] = self.falling_type;
             }
             self.falling_pos += 1;
-        }
-        else {
+        } else {
             for i in 0..4 {
                 self.grid[piece_pos[i] as usize] = self.falling_type;
             }
@@ -448,7 +582,13 @@ impl Grid {
         if self.falling_type == BlockType::None || self.dead {
             return;
         }
-        let piece_pos = BlockPos::new(self.falling_pos, self.falling_rot, self.falling_type, GRID_WIDTH).positions;
+        let piece_pos = BlockPos::new(
+            self.falling_pos,
+            self.falling_rot,
+            self.falling_type,
+            GRID_WIDTH,
+        )
+        .positions;
         let mut leftmost = GRID_WIDTH - 1;
         let mut rightmost = 0;
         let mut lowest = GRID_HEIGHT * GRID_WIDTH;
@@ -467,58 +607,74 @@ impl Grid {
         let mut can_rotate = true;
         match self.falling_type {
             BlockType::I => {
-                if ((leftmost == 0 || leftmost == 1) && (self.falling_rot == 0 || self.falling_rot == 2)) ||
-                    (rightmost == GRID_WIDTH - 1 && (self.falling_rot == 0 || self.falling_rot == 2)) ||
-                    ((lowest == 0 || lowest == 1) && (self.falling_rot == 1 || self.falling_rot == 3)) {
+                if ((leftmost == 0 || leftmost == 1)
+                    && (self.falling_rot == 0 || self.falling_rot == 2))
+                    || (rightmost == GRID_WIDTH - 1
+                        && (self.falling_rot == 0 || self.falling_rot == 2))
+                    || ((lowest == 0 || lowest == 1)
+                        && (self.falling_rot == 1 || self.falling_rot == 3))
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::J => {
-                if (leftmost == 0 && self.falling_rot == 2) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 0) ||
-                    (lowest == 0 && self.falling_rot == 1) {
+                if (leftmost == 0 && self.falling_rot == 2)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 0)
+                    || (lowest == 0 && self.falling_rot == 1)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::L => {
-                if (leftmost == 0 && self.falling_rot == 0) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 2) ||
-                    (lowest == 0 && self.falling_rot == 3) {
+                if (leftmost == 0 && self.falling_rot == 0)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 2)
+                    || (lowest == 0 && self.falling_rot == 3)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::O => {
-                if (leftmost == 0 && self.falling_rot == 0) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 2) ||
-                    (lowest == 0 && self.falling_rot == 3) {
+                if (leftmost == 0 && self.falling_rot == 0)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 2)
+                    || (lowest == 0 && self.falling_rot == 3)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::S => {
-                if (leftmost == 0 && self.falling_rot == 3) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1) ||
-                    (lowest == 0 && self.falling_rot == 2) {
+                if (leftmost == 0 && self.falling_rot == 3)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1)
+                    || (lowest == 0 && self.falling_rot == 2)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::T => {
-                if (leftmost == 0 && self.falling_rot == 3) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1) ||
-                    (lowest == 0 && self.falling_rot == 2) {
+                if (leftmost == 0 && self.falling_rot == 3)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1)
+                    || (lowest == 0 && self.falling_rot == 2)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::Z => {
-                if (leftmost == 0 && self.falling_rot == 3) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1) ||
-                    (lowest == 0 && self.falling_rot == 2) {
+                if (leftmost == 0 && self.falling_rot == 3)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1)
+                    || (lowest == 0 && self.falling_rot == 2)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             _ => panic!("fn Grid::rotate_clockwise: falling_type is invalid type!"),
         }
         if can_rotate {
-            let rotated_pos = BlockPos::new(self.falling_pos, (self.falling_rot + 1) % 4, self.falling_type, GRID_WIDTH).positions;
+            let rotated_pos = BlockPos::new(
+                self.falling_pos,
+                (self.falling_rot + 1) % 4,
+                self.falling_type,
+                GRID_WIDTH,
+            )
+            .positions;
             for i in 0..4 {
                 if self.grid[rotated_pos[i] as usize] != BlockType::None {
                     can_rotate = false;
@@ -530,14 +686,12 @@ impl Grid {
                     self.grid[rotated_pos[i] as usize] = self.falling_type;
                 }
                 self.falling_rot = (self.falling_rot + 1) % 4;
-            }
-            else {
+            } else {
                 for i in 0..4 {
                     self.grid[piece_pos[i] as usize] = self.falling_type;
                 }
             }
-        }
-        else {
+        } else {
             for i in 0..4 {
                 self.grid[piece_pos[i] as usize] = self.falling_type;
             }
@@ -551,11 +705,16 @@ impl Grid {
         let mut next_rot = self.falling_rot;
         if next_rot == 0 {
             next_rot = 3;
-        }
-        else {
+        } else {
             next_rot -= 1;
         }
-        let piece_pos = BlockPos::new(self.falling_pos, self.falling_rot, self.falling_type, GRID_WIDTH).positions;
+        let piece_pos = BlockPos::new(
+            self.falling_pos,
+            self.falling_rot,
+            self.falling_type,
+            GRID_WIDTH,
+        )
+        .positions;
         let mut leftmost = GRID_WIDTH - 1;
         let mut rightmost = 0;
         let mut lowest = GRID_HEIGHT * GRID_WIDTH;
@@ -574,58 +733,69 @@ impl Grid {
         let mut can_rotate = true;
         match self.falling_type {
             BlockType::I => {
-                if ((leftmost == 0 || leftmost == 1) && (self.falling_rot == 0 || self.falling_rot == 2)) ||
-                    (rightmost == GRID_WIDTH - 1 && (self.falling_rot == 0 || self.falling_rot == 2)) ||
-                    ((lowest == 0 || lowest == 1) && (self.falling_rot == 1 || self.falling_rot == 3)) {
+                if ((leftmost == 0 || leftmost == 1)
+                    && (self.falling_rot == 0 || self.falling_rot == 2))
+                    || (rightmost == GRID_WIDTH - 1
+                        && (self.falling_rot == 0 || self.falling_rot == 2))
+                    || ((lowest == 0 || lowest == 1)
+                        && (self.falling_rot == 1 || self.falling_rot == 3))
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::J => {
-                if (leftmost == 0 && self.falling_rot == 2) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 0) ||
-                    (lowest == 0 && self.falling_rot == 1) {
+                if (leftmost == 0 && self.falling_rot == 2)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 0)
+                    || (lowest == 0 && self.falling_rot == 1)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::L => {
-                if (leftmost == 0 && self.falling_rot == 0) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 2) ||
-                    (lowest == 0 && self.falling_rot == 3) {
+                if (leftmost == 0 && self.falling_rot == 0)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 2)
+                    || (lowest == 0 && self.falling_rot == 3)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::O => {
-                if (leftmost == 0 && self.falling_rot == 3) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1) ||
-                    (lowest == 0 && self.falling_rot == 2) {
+                if (leftmost == 0 && self.falling_rot == 3)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1)
+                    || (lowest == 0 && self.falling_rot == 2)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::S => {
-                if (leftmost == 0 && self.falling_rot == 3) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1) ||
-                    (lowest == 0 && self.falling_rot == 2) {
+                if (leftmost == 0 && self.falling_rot == 3)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1)
+                    || (lowest == 0 && self.falling_rot == 2)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::T => {
-                if (leftmost == 0 && self.falling_rot == 3) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1) ||
-                    (lowest == 0 && self.falling_rot == 2) {
+                if (leftmost == 0 && self.falling_rot == 3)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1)
+                    || (lowest == 0 && self.falling_rot == 2)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             BlockType::Z => {
-                if (leftmost == 0 && self.falling_rot == 3) ||
-                    (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1) ||
-                    (lowest == 0 && self.falling_rot == 2) {
+                if (leftmost == 0 && self.falling_rot == 3)
+                    || (rightmost == GRID_WIDTH - 1 && self.falling_rot == 1)
+                    || (lowest == 0 && self.falling_rot == 2)
+                {
                     can_rotate = false;
                 }
-            },
+            }
             _ => panic!("fn Grid::rotate_clockwise: falling_type is invalid type!"),
         }
         if can_rotate {
-            let rotated_pos = BlockPos::new(self.falling_pos, next_rot, self.falling_type, GRID_WIDTH).positions;
+            let rotated_pos =
+                BlockPos::new(self.falling_pos, next_rot, self.falling_type, GRID_WIDTH).positions;
             for i in 0..4 {
                 if self.grid[rotated_pos[i] as usize] != BlockType::None {
                     can_rotate = false;
@@ -638,18 +808,15 @@ impl Grid {
                 }
                 if self.falling_rot == 0 {
                     self.falling_rot = 3;
-                }
-                else {
+                } else {
                     self.falling_rot -= 1;
                 }
-            }
-            else {
+            } else {
                 for i in 0..4 {
                     self.grid[piece_pos[i] as usize] = self.falling_type;
                 }
             }
-        }
-        else {
+        } else {
             for i in 0..4 {
                 self.grid[piece_pos[i] as usize] = self.falling_type;
             }
@@ -661,7 +828,14 @@ impl Grid {
         for y in 0..GRID_HEIGHT {
             let mut is_clearing = true;
             for x in 0..GRID_WIDTH {
-                if self.grid[Grid1D::from(Grid2D{x: x, y: y, width: GRID_WIDTH}).x as usize] == BlockType::None {
+                if self.grid[Grid1D::from(Grid2D {
+                    x: x,
+                    y: y,
+                    width: GRID_WIDTH,
+                })
+                .x as usize]
+                    == BlockType::None
+                {
                     is_clearing = false;
                     break;
                 }
@@ -674,18 +848,31 @@ impl Grid {
             if to_clear[y as usize] {
                 for j in y..GRID_HEIGHT {
                     for i in 0..GRID_WIDTH {
-                        self.grid[Grid1D::from(Grid2D{x: i, y: j, width: GRID_WIDTH}).x as usize] = self.grid[Grid1D::from(Grid2D{x: i, y: j + 1, width: GRID_WIDTH}).x as usize];
+                        self.grid[Grid1D::from(Grid2D {
+                            x: i,
+                            y: j,
+                            width: GRID_WIDTH,
+                        })
+                        .x as usize] = self.grid[Grid1D::from(Grid2D {
+                            x: i,
+                            y: j + 1,
+                            width: GRID_WIDTH,
+                        })
+                        .x as usize];
                     }
                 }
                 for i in 0..GRID_WIDTH {
-                    self.grid[Grid1D::from(Grid2D{x: i, y: GRID_HEIGHT, width: GRID_WIDTH}).x as usize] = BlockType::None;
+                    self.grid[Grid1D::from(Grid2D {
+                        x: i,
+                        y: GRID_HEIGHT,
+                        width: GRID_WIDTH,
+                    })
+                    .x as usize] = BlockType::None;
                 }
             }
             if y == 0 {
                 break;
-            }
-            else
-            {
+            } else {
                 y -= 1;
             }
         }
@@ -729,7 +916,13 @@ impl Grid {
         }
         self.held_changed = true;
 
-        let piece_pos = BlockPos::new(self.falling_pos, self.falling_rot, self.falling_type, GRID_WIDTH).positions;
+        let piece_pos = BlockPos::new(
+            self.falling_pos,
+            self.falling_rot,
+            self.falling_type,
+            GRID_WIDTH,
+        )
+        .positions;
         for i in 0..4 {
             self.grid[piece_pos[i] as usize] = BlockType::None;
         }
@@ -746,14 +939,20 @@ impl Grid {
                 x: GRID_WIDTH / 2,
                 y: GRID_HEIGHT - 1,
                 width: GRID_WIDTH,
-            }).x;
-            let piece_pos = BlockPos::new(self.falling_pos, self.falling_rot, self.falling_type, GRID_WIDTH).positions;
+            })
+            .x;
+            let piece_pos = BlockPos::new(
+                self.falling_pos,
+                self.falling_rot,
+                self.falling_type,
+                GRID_WIDTH,
+            )
+            .positions;
             for i in 0..4 {
                 if self.grid[piece_pos[i] as usize] != BlockType::None {
                     self.dead = true;
                     return;
-                }
-                else {
+                } else {
                     self.grid[piece_pos[i] as usize] = self.falling_type;
                 }
             }

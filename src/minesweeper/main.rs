@@ -1,19 +1,12 @@
 //! This crate is a simple implementation of minesweeper. It is carefully documented to encourage
 //! newbies to add new games to the repository.
 
-extern crate termion;
-extern crate extra;
-
-use termion::{clear, cursor, color, style};
-use termion::raw::IntoRawMode;
-use termion::input::TermRead;
-use termion::event::Key;
-
 use std::env;
 use std::io::{self, Read, Write};
 use std::process;
 
 use extra::rand::Randomizer;
+use termion::{clear, color, cursor, event::Key, input::TermRead, raw::IntoRawMode, style};
 
 /// A cell in the grid.
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Hash)]
@@ -136,12 +129,16 @@ fn init<W: Write, R: Read>(mut stdout: W, stdin: R, difficulty: u8, w: u16, h: u
         y: 0,
         rand: Randomizer::new(0),
         width: w,
-        grid: vec![Cell {
-            mine: false,
-            revealed: false,
-            observed: false,
-            flagged: false,
-        }; w as usize * h as usize].into_boxed_slice(),
+        grid: vec![
+            Cell {
+                mine: false,
+                revealed: false,
+                observed: false,
+                flagged: false,
+            };
+            w as usize * h as usize
+        ]
+        .into_boxed_slice(),
         points: 0,
         stdin: stdin.keys(),
         stdout: stdout,
@@ -158,11 +155,18 @@ fn init<W: Write, R: Read>(mut stdout: W, stdin: R, difficulty: u8, w: u16, h: u
 impl<R, W: Write> Drop for Game<R, W> {
     fn drop(&mut self) {
         // When done, restore the defaults to avoid messing with the terminal.
-        write!(self.stdout, "{}{}{}", clear::All, style::Reset, cursor::Goto(1, 1)).unwrap();
+        write!(
+            self.stdout,
+            "{}{}{}",
+            clear::All,
+            style::Reset,
+            cursor::Goto(1, 1)
+        )
+        .unwrap();
     }
 }
 
-impl<R: Iterator<Item=Result<Key, std::io::Error>>, W: Write> Game<R, W> {
+impl<R: Iterator<Item = Result<Key, std::io::Error>>, W: Write> Game<R, W> {
     /// Get the grid position of a given coordinate.
     fn pos(&self, x: u16, y: u16) -> usize {
         y as usize * self.width as usize + x as usize
@@ -206,9 +210,9 @@ impl<R: Iterator<Item=Result<Key, std::io::Error>>, W: Write> Game<R, W> {
                 self.rand.write_u8(c as u8);
             }
             match b {
-                Char('h') | Char('a') | Left  => self.x = self.left(self.x),
-                Char('j') | Char('s') | Down  => self.y = self.down(self.y),
-                Char('k') | Char('w') | Up    => self.y = self.up(self.y),
+                Char('h') | Char('a') | Left => self.x = self.left(self.x),
+                Char('j') | Char('s') | Down => self.y = self.down(self.y),
+                Char('k') | Char('w') | Up => self.y = self.up(self.y),
                 Char('l') | Char('d') | Right => self.x = self.right(self.x),
                 Char(' ') => {
                     // Check if it was a mine.
@@ -228,11 +232,16 @@ impl<R: Iterator<Item=Result<Key, std::io::Error>>, W: Write> Game<R, W> {
                         self.reveal_all();
                         // Make the background colour of the mine we just
                         // landed on red, and the foreground black.
-                        write!(self.stdout, "{}{}{}{}{}",
-                               cursor::Goto(x + 2, y + 2),
-                               color::Bg(color::Red), color::Fg(color::Black),
-                               MINE,
-                               style::Reset).unwrap();
+                        write!(
+                            self.stdout,
+                            "{}{}{}{}{}",
+                            cursor::Goto(x + 2, y + 2),
+                            color::Bg(color::Red),
+                            color::Fg(color::Black),
+                            MINE,
+                            style::Reset
+                        )
+                        .unwrap();
                         self.game_over();
                         return;
                     }
@@ -245,7 +254,7 @@ impl<R: Iterator<Item=Result<Key, std::io::Error>>, W: Write> Game<R, W> {
                     self.reveal(x, y);
 
                     self.print_points();
-                },
+                }
                 Char('f') => {
                     let (x, y) = (self.x, self.y);
                     self.toggle_flag(x, y);
@@ -255,7 +264,7 @@ impl<R: Iterator<Item=Result<Key, std::io::Error>>, W: Write> Game<R, W> {
                     return;
                 }
                 Char('q') => return,
-                _ => {},
+                _ => {}
             }
 
             // Make sure the cursor is placed on the current position.
@@ -382,7 +391,9 @@ impl<R: Iterator<Item=Result<Key, std::io::Error>>, W: Write> Game<R, W> {
     fn print_points(&mut self) {
         let height = self.height();
         write!(self.stdout, "{}", cursor::Goto(3, height + 2)).unwrap();
-        self.stdout.write(self.points.to_string().as_bytes()).unwrap();
+        self.stdout
+            .write(self.points.to_string().as_bytes())
+            .unwrap();
     }
 
     /// Reveal all the fields, printing where the mines were.
@@ -414,9 +425,9 @@ impl<R: Iterator<Item=Result<Key, std::io::Error>>, W: Write> Game<R, W> {
                     // Replay!
                     self.restart();
                     return;
-                },
+                }
                 Key::Char('q') => return,
-                _ => {},
+                _ => {}
             }
         }
     }
@@ -450,7 +461,7 @@ impl<R: Iterator<Item=Result<Key, std::io::Error>>, W: Write> Game<R, W> {
             // Down
             (x, down),
             // Right-down
-            (right, down)
+            (right, down),
         ]
     }
 
@@ -530,42 +541,56 @@ fn main() {
         };
 
         match arg.as_str() {
-            "-r" | "--height" => if height.is_none() {
-                height = Some(args.next().unwrap_or_else(|| {
-                    stderr.write(b"no height given.\n").unwrap();
+            "-r" | "--height" => {
+                if height.is_none() {
+                    height = Some(
+                        args.next()
+                            .unwrap_or_else(|| {
+                                stderr.write(b"no height given.\n").unwrap();
+                                stderr.flush().unwrap();
+                                process::exit(1);
+                            })
+                            .parse()
+                            .unwrap_or_else(|_| {
+                                stderr.write(b"invalid integer given.\n").unwrap();
+                                stderr.flush().unwrap();
+                                process::exit(1);
+                            }),
+                    );
+                } else {
+                    stderr.write(b"you may only input one height.\n").unwrap();
                     stderr.flush().unwrap();
                     process::exit(1);
-                }).parse().unwrap_or_else(|_| {
-                    stderr.write(b"invalid integer given.\n").unwrap();
+                }
+            }
+            "-c" | "--width" => {
+                if width.is_none() {
+                    width = Some(
+                        args.next()
+                            .unwrap_or_else(|| {
+                                stderr.write(b"no width given.\n").unwrap();
+                                stderr.flush().unwrap();
+                                process::exit(1);
+                            })
+                            .parse()
+                            .unwrap_or_else(|_| {
+                                stderr.write(b"invalid integer given.\n").unwrap();
+                                stderr.flush().unwrap();
+                                process::exit(1);
+                            }),
+                    );
+                } else {
+                    stderr.write(b"you may only input one width.\n").unwrap();
                     stderr.flush().unwrap();
                     process::exit(1);
-                }));
-            } else {
-                stderr.write(b"you may only input one height.\n").unwrap();
-                stderr.flush().unwrap();
-                process::exit(1);
-            },
-            "-c" | "--width" => if width.is_none() {
-                width = Some(args.next().unwrap_or_else(|| {
-                    stderr.write(b"no width given.\n").unwrap();
-                    stderr.flush().unwrap();
-                    process::exit(1);
-                }).parse().unwrap_or_else(|_| {
-                    stderr.write(b"invalid integer given.\n").unwrap();
-                    stderr.flush().unwrap();
-                    process::exit(1);
-                }));
-            } else {
-                stderr.write(b"you may only input one width.\n").unwrap();
-                stderr.flush().unwrap();
-                process::exit(1);
-            },
+                }
+            }
             "-h" | "--help" => {
                 // Print the help page.
                 stdout.write(HELP.as_bytes()).unwrap();
                 stdout.flush().unwrap();
                 process::exit(0);
-            },
+            }
             "-g" => diff = 2,
             "-a" => diff = 4,
             "-i" => diff = 6,
@@ -582,9 +607,14 @@ fn main() {
     let stdout = stdout.into_raw_mode().unwrap();
 
     let termsize = termion::terminal_size().ok();
-    let termwidth = termsize.map(|(w,_)| w - 2);
-    let termheight = termsize.map(|(_,h)| h - 2);
+    let termwidth = termsize.map(|(w, _)| w - 2);
+    let termheight = termsize.map(|(_, h)| h - 2);
     // Initialize the game!
-    init(stdout, stdin, diff, width.or(termwidth).unwrap_or(70),
-                              height.or(termheight).unwrap_or(40));
+    init(
+        stdout,
+        stdin,
+        diff,
+        width.or(termwidth).unwrap_or(70),
+        height.or(termheight).unwrap_or(40),
+    );
 }

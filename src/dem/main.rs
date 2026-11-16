@@ -1,11 +1,7 @@
-#[macro_use]
-extern crate extra;
-
-use extra::io::WriteExt;
-
 use std::collections::HashMap;
 use std::io::{self, BufRead, BufReader, Write};
-use std::mem;
+
+use extra::{io::WriteExt, maybe};
 
 /// The number of factors.
 const FACTORS: usize = 7;
@@ -13,13 +9,13 @@ const FACTORS: usize = 7;
 /// Construct a dependency in a struct-like manner.
 macro_rules! dep {
     {
-        gdp: $gdp:expr,
-        agb: $agb:expr,
-        tax: $tax:expr,
-        edu: $edu:expr,
-        pov: $pov:expr,
-        pop: $pop:expr,
-        debt: $debt:expr,
+        gdp: $gdp:expr_2021,
+        agb: $agb:expr_2021,
+        tax: $tax:expr_2021,
+        edu: $edu:expr_2021,
+        pov: $pov:expr_2021,
+        pop: $pop:expr_2021,
+        debt: $debt:expr_2021,
     } => {
         [$gdp, $agb, $tax, $edu, $pov, $pop, $debt]
     };
@@ -240,7 +236,12 @@ impl Game {
 
         let mut lines = BufReader::new(stdin.lock()).lines().map(|x| x.unwrap());
 
-        stdout.writeln("<< Welcome to Dem, the commandline-based Democracy clone. 'help' for help. >>".as_bytes()).unwrap();
+        stdout
+            .writeln(
+                "<< Welcome to Dem, the commandline-based Democracy clone. 'help' for help. >>"
+                    .as_bytes(),
+            )
+            .unwrap();
         loop {
             stdout.write("$ ".as_bytes()).unwrap();
             stdout.flush().unwrap();
@@ -254,22 +255,26 @@ impl Game {
                         maybe!(args.next() => { stdout.writeln(b"No argument given.").unwrap(); continue })
                     ) => { stdout.writeln(b"No such factor.").unwrap(); continue });
 
-                    if f.adjustable() { f.step_up() } else {
+                    if f.adjustable() {
+                        f.step_up()
+                    } else {
                         stdout.writeln(b"Factor not adjustable.").unwrap();
                     }
-                },
+                }
                 Some("dec") | Some("-") => {
                     let f = maybe!(self.get_mut(
                         maybe!(args.next() => { stdout.writeln(b"No argument given.").unwrap(); continue })
                     ) => { stdout.writeln(b"No such factor.").unwrap(); continue });
 
-                    if f.adjustable() { f.step_down() } else {
+                    if f.adjustable() {
+                        f.step_down()
+                    } else {
                         stdout.writeln(b"Factor not adjustable.").unwrap();
                     }
-                },
+                }
                 Some("next") | Some("n") => self.progress(),
                 Some("info") | Some("i") => {
-                    let factor =  maybe!(self.get(
+                    let factor = maybe!(self.get(
                         maybe!(args.next() => { stdout.writeln(b"No argument given.").unwrap(); continue })
                     ) => { stdout.writeln(b"No such factor.").unwrap(); continue });
 
@@ -281,11 +286,13 @@ impl Game {
                     if factor.adjustable() {
                         stdout.write(b" (adjustable)").unwrap();
                     }
-                    stdout.write(match factor.change {
-                        0 => b" ~~~",
-                        a if a < 0 => b" ---",
-                        _ => b" +++",
-                    }).unwrap();
+                    stdout
+                        .write(match factor.change {
+                            0 => b" ~~~",
+                            a if a < 0 => b" ---",
+                            _ => b" +++",
+                        })
+                        .unwrap();
                     stdout.write(b"\nalias: ").unwrap();
 
                     stdout.write(factor.alias[0].as_bytes()).unwrap();
@@ -296,30 +303,38 @@ impl Game {
 
                     stdout.write(b"\n\n").unwrap();
                     stdout.writeln(factor.description.as_bytes()).unwrap();
-                },
+                }
                 Some("ls") | Some("l") => {
-                    stdout.writeln(b"\
+                    stdout
+                        .writeln(
+                            b"\
                         gdp  - GDP per capita\n\
                         agb  - State budget\n\
                         tax  - Income tax\n\
                         edu  - Education\n\
                         pov  - Poverty\n\
                         pop  - Popularity\n\
-                        debt - National debt").unwrap();
-                },
+                        debt - National debt",
+                        )
+                        .unwrap();
+                }
                 Some("exit") => break,
                 Some("help") | Some("h") => {
-                    stdout.writeln(b"\
+                    stdout
+                        .writeln(
+                            b"\
                         ls   - List factors\n\
                         inc  - Increment factor\n\
                         dec  - Decrement factor\n\
                         info - Get info about a given factor\n\
                         next - Go to next round\n
-                        exit - Exit the program").unwrap();
-                },
+                        exit - Exit the program",
+                        )
+                        .unwrap();
+                }
                 _ => {
                     stdout.writeln(b"No such command.").unwrap();
-                },
+                }
             }
         }
     }
@@ -339,11 +354,7 @@ impl Game {
 
     /// Get an array of the current values of the factors.
     fn values(&self) -> [i64; FACTORS] {
-        let mut values: [i64; FACTORS] = unsafe { mem::uninitialized() };
-        for (n, i) in self.factors.iter().enumerate() {
-            values[n] = i.value;
-        }
-        values
+        std::array::from_fn(|i| self.factors[i].value)
     }
 
     /// Progress, e.g. update all the values.
@@ -353,7 +364,12 @@ impl Game {
         let val = self.values();
 
         for (n, i) in self.factors.iter_mut().enumerate() {
-            i.value = i.dependency.iter().enumerate().map(|(m, j)| val[m] as f32 * j).sum::<f32>() as i64;
+            i.value = i
+                .dependency
+                .iter()
+                .enumerate()
+                .map(|(m, j)| val[m] as f32 * j)
+                .sum::<f32>() as i64;
             i.change = i.value - val[n];
         }
     }
