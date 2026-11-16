@@ -584,7 +584,11 @@ impl<R: Read, W: Write> Game<R, W> {
         write!(self.stdout, "\n\r").unwrap();
     }
 
-    fn simple_print_grid_with_obfs(&mut self) {
+    // I chose to keep this method by adding "_" to its name during the migration to Rust 2024
+    // to avoid removing existing code. the leading underscore suppresses the `dead_code`
+    // warning since this method has no callers
+    /// Prints the grid with `?` in place of each hidden number.
+    fn _simple_print_grid_with_obfs(&mut self) {
         for i in 0..81 {
             if i % 27 == 0 {
                 write!(self.stdout, "\n\r").unwrap();

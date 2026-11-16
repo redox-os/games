@@ -3,7 +3,7 @@ extern crate extra;
 
 use termion::{async_stdin, clear, color, cursor, style};
 use termion::raw::IntoRawMode;
-use std::io::{stdout, stdin, Read, Write};
+use std::io::{stdout, Read, Write};
 use std::time::{Instant, Duration};
 use std::collections::VecDeque;
 use std::thread::sleep;
@@ -163,7 +163,7 @@ impl<R: Read, W: Write> Game<R, W> {
     ///
     /// This will display the starting play area.
     fn reset(&mut self) {
-        write!(self.stdout, "{}{}", clear::All, style::Reset);
+        let _ = write!(self.stdout, "{}{}", clear::All, style::Reset);
 
         self.draw_walls();
 

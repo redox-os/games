@@ -55,11 +55,11 @@ pub enum AiPlayer {
 impl game::IsPlayer<crate::OtherAction> for AiPlayer {
     /// Calls `find_best_move` with suitable parameters
     fn make_move(&self, turn: &turn::Turn) -> Result<Action> {
-        Ok(game::PlayerAction::Move(r#try!(match *self {
+        Ok(game::PlayerAction::Move(match *self {
                                              AiPlayer::Weak => AiPlayer::find_best_move(turn, WEAK),
                                              AiPlayer::Medium => AiPlayer::find_best_move(turn, MEDIUM),
                                              AiPlayer::Strong => AiPlayer::find_best_move(turn, STRONG),
-                                         })))
+                                         }?))
     }
 }
 
@@ -113,7 +113,7 @@ impl AiPlayer {
         if turn.get_state().is_none() {
             Ok(Score::Ended(turn.get_score_diff()))
         } else {
-            let mut score = r#try!(AiPlayer::ai_eval_with_leftover(turn, comps)).0;
+            let mut score = AiPlayer::ai_eval_with_leftover(turn, comps)?.0;
             // Add some randomness
             let between = Range::new(-RANDOMNESS, RANDOMNESS);
             let mut rng = thread_rng();
@@ -167,10 +167,10 @@ impl AiPlayer {
             let turns_left = (moves.len() + 1) as u32;
             scores.push(match turn_after_move.get_state() {
                             None => Score::Ended(turn_after_move.get_score_diff()),
-                            Some(_) if leftover < turns_left => Score::Running(r#try!(AiPlayer::heavy_eval(&turn_after_move))),
+                            Some(_) if leftover < turns_left => Score::Running(AiPlayer::heavy_eval(&turn_after_move)?),
                             _ => {
                                 let new_comps = leftover / turns_left; // since leftover >= turns_left, then new_comps >= 1
-                                let new_score_leftover = r#try!(AiPlayer::ai_eval_with_leftover(&turn_after_move, new_comps));
+                                let new_score_leftover = AiPlayer::ai_eval_with_leftover(&turn_after_move, new_comps)?;
                                 leftover += new_score_leftover.1;
                                 leftover -= new_comps; // since leftover >= turns_left, leftover - newcomps >= 0
                                 new_score_leftover.0

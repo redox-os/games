@@ -1,5 +1,3 @@
-#![cfg_attr(feature = "nightly", feature(io))]
-
 extern crate libgo;
 extern crate liner;
 extern crate termion;

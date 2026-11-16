@@ -5,7 +5,6 @@ use extra::io::WriteExt;
 
 use std::collections::HashMap;
 use std::io::{self, BufRead, BufReader, Write};
-use std::mem;
 
 /// The number of factors.
 const FACTORS: usize = 7;
@@ -339,11 +338,7 @@ impl Game {
 
     /// Get an array of the current values of the factors.
     fn values(&self) -> [i64; FACTORS] {
-        let mut values: [i64; FACTORS] = unsafe { mem::uninitialized() };
-        for (n, i) in self.factors.iter().enumerate() {
-            values[n] = i.value;
-        }
-        values
+        std::array::from_fn(|i| self.factors[i].value)
     }
 
     /// Progress, e.g. update all the values.
