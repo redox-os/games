@@ -13,13 +13,13 @@ const FACTORS: usize = 7;
 /// Construct a dependency in a struct-like manner.
 macro_rules! dep {
     {
-        gdp: $gdp:expr,
-        agb: $agb:expr,
-        tax: $tax:expr,
-        edu: $edu:expr,
-        pov: $pov:expr,
-        pop: $pop:expr,
-        debt: $debt:expr,
+        gdp: $gdp:expr_2021,
+        agb: $agb:expr_2021,
+        tax: $tax:expr_2021,
+        edu: $edu:expr_2021,
+        pov: $pov:expr_2021,
+        pop: $pop:expr_2021,
+        debt: $debt:expr_2021,
     } => {
         [$gdp, $agb, $tax, $edu, $pov, $pop, $debt]
     };
